@@ -2,6 +2,13 @@
 
 All notable changes to this fork will be documented in this file.
 
+## [1.1.3] - 2026-12-23
+
+### Fixed
+
+- Product sensors no longer switch between `<product>` and `Grocy Products <product>` on every poll. Each switch was a state change that made dashboards and templates recalculate, which could stall Home Assistant
+- A restored product name no longer keeps the `Grocy Products ` device prefix
+
 ## [1.1.2] - 2026-04-20
 
 ### Added

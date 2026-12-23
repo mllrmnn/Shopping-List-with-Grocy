@@ -476,8 +476,9 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
                             coordinator,
                             {
                                 "product_id": product_id,
-                                "name": state.attributes.get("friendly_name")
-                                or state.name,
+                                "name": (
+                                    state.attributes.get("friendly_name") or state.name
+                                ).removeprefix("Grocy Products "),
                                 "qty_in_shopping_lists": state.state,
                             },
                         )
@@ -580,9 +581,8 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
                     entity_registry.async_update_entity(entity_id, name=new_name)
                     name_changed = True
 
-                if updated_attributes.get("friendly_name") != new_name:
-                    updated_attributes["friendly_name"] = new_name
-                    name_changed = True
+                # friendly_name is left to Home Assistant: writing the bare product
+                # name here made it flip with the device-prefixed name every poll.
 
                 for entity in coordinator.entities:
                     if getattr(entity, "entity_id", None) != entity_id:
