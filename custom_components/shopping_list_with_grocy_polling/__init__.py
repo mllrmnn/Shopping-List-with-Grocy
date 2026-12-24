@@ -67,6 +67,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
+# Dashboards can watch this state and stop reading the product sensors while the
+# entry is reloading; otherwise every removed sensor re-renders their templates.
+RELOADING_STATE = f"{DOMAIN}.reloading"
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     LOGGER.info("ðŸ”„ Initializing Shopping List with Grocy")
 
@@ -197,6 +202,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     except Exception as e:
         LOGGER.warning("Unable to automatically copy or update blueprints: %s", str(e))
 
+    hass.states.async_set(RELOADING_STATE, "off")
     return True
 
 
@@ -341,6 +347,8 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
     """Unload Shopping List with Grocy integration."""
     LOGGER.info("Unloading Shopping List with Grocy...")
+    # Must happen before the first entity is removed.
+    hass.states.async_set(RELOADING_STATE, "on")
 
     domain_data = hass.data.get(DOMAIN, {})
 
@@ -378,6 +386,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
             entities.clear()
         domain_data.pop("todo_retry_handles", None)
         hass.data.pop(DOMAIN, None)
+    else:
+        hass.states.async_set(RELOADING_STATE, "off")
 
     return unload_ok
 
