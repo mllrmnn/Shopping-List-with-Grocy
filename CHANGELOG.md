@@ -2,6 +2,12 @@
 
 All notable changes to this fork will be documented in this file.
 
+## [1.1.4] - 2026-12-24
+
+### Added
+
+- State `shopping_list_with_grocy_polling.reloading` is `on` while the integration is being unloaded and set up again. Dashboard templates can skip the product sensors during that time, so reloading with an open product list no longer stalls Home Assistant
+
 ## [1.1.3] - 2026-12-23
 
 ### Fixed
